@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vice District</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151d;color:#fff;font-family:Arial,Helvetica,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:24px;top:18px;text-shadow:0 2px 8px #000}.brand h1{margin:0;font-family:Georgia,serif;font-size:34px;font-style:italic;letter-spacing:-2px;color:#f3b7d1}.brand h1 span{color:#78d7c2}.brand p{margin:2px 0;font-size:11px;letter-spacing:5px}.stats{position:absolute;right:20px;top:18px;text-align:right;font-weight:bold;text-shadow:0 2px 5px #000}.cash{color:#78e5a2;font-size:21px}.wanted{margin-top:7px;letter-spacing:4px}.mission{position:absolute;left:24px;bottom:24px;width:310px;background:rgba(8,13,20,.84);border-left:4px solid #e9a9c7;padding:12px 14px;box-shadow:0 8px 25px #0007}.mission b{display:block;color:#e9a9c7;font-size:12px;letter-spacing:2px}.mission div{margin-top:5px;font-size:14px}.controls{position:absolute;right:22px;bottom:22px;display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,62px);gap:6px;pointer-events:auto}.ctrl{border:1px solid #ffffff55;background:#101820aa;color:#fff;border-radius:50%;font-size:24px;touch-action:none}.ctrl.up{grid-column:2}.ctrl.left{grid-column:1;grid-row:2}.ctrl.down{grid-column:2;grid-row:2}.ctrl.right{grid-column:3;grid-row:2}.action{position:absolute;right:222px;bottom:24px;width:70px;height:70px;border-radius:50%;border:2px solid #f2b7d0;color:white;background:#9a4f6caa;font-weight:bold;pointer-events:auto}.hint{position:absolute;right:20px;top:84px;font-size:11px;color:#eee}.start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#172637cc,#cc76999c);z-index:5}.card{text-align:center;background:#111822dd;border:1px solid #ffffff33;padding:38px 56px;border-radius:4px;box-shadow:0 20px 60px #000}.card h2{font-family:Georgia,serif;font-size:52px;font-style:italic;margin:0;color:#f3b7d1}.card h2 span{color:#78d7c2}.card p{letter-spacing:3px;font-size:12px}.card button{margin-top:18px;border:0;background:#e4a4c3;color:#17141a;font-weight:bold;padding:14px 28px;letter-spacing:2px;cursor:pointer}.start.hidden{display:none}@media(max-width:700px){.brand h1{font-size:25px}.brand{left:14px}.mission{left:12px;bottom:12px;width:220px;padding:8px}.mission div{font-size:12px}.stats{right:12px}.controls{transform:scale(.78);transform-origin:bottom right}.action{right:148px;bottom:12px}.hint{display:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+<div class="brand"><h1>VICE <span>SUMMER</span></h1><p>THE DISTRICT</p></div>
+<div class="stats"><div class="cash">$ <span id="cash">02450</span></div><div class="wanted" id="wanted">☆☆☆☆☆</div></div>
+<div class="mission"><b>CURRENT JOB</b><div id="mission">Reach the neon marker</div></div>
+<div class="hint">WASD / ARROWS · E: ENTER VEHICLE</div>
+<button class="action" id="action">ENTER</button>
+<div class="controls"><button class="ctrl up" data-key="ArrowUp">▲</button><button class="ctrl left" data-key="ArrowLeft">◀</button><button class="ctrl down" data-key="ArrowDown">▼</button><button class="ctrl right" data-key="ArrowRight">▶</button></div>
+</div>
+<div class="start" id="start"><div class="card"><h2>VICE <span>SUMMER</span></h2><p>ESCAPE THE ORDINARY</p><button id="play">ENTER THE DISTRICT</button></div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key.toLowerCase()==='e')action()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let player={x:500,y:450,a:0,speed:0,inCar:false},camera={x:0,y:0},cars=[],money=2450,wanted=0,jobComplete=false;
+function rand(a,b){return a+Math.random()*(b-a)}
+for(let i=0;i<18;i++)cars.push({x:rand(150,1850),y:rand(150,1450),a:rand(0,6.28),speed:rand(.4,1.1),color:['#efb4c8','#62bfae','#eac56e','#7da8cc','#d45f79'][i%5],occupied:false});
+const marker={x:1550,y:300};
+function keyDown(k){return keys[k]||keys[k==='ArrowUp'?'w':k==='ArrowDown'?'s':k==='ArrowLeft'?'a':k==='ArrowRight'?'d':'']}
+for(const b of document.querySelectorAll('.ctrl')){const k=b.dataset.key;['pointerdown','touchstart'].forEach(ev=>b.addEventListener(ev,e=>{e.preventEvent;keys[k.toLower]}) );b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k.toLowerCase()]=true});b.addEventListener('pointerup',()=>keys[k.toLowerCase()]=false);b.addEventListener('pointerleave',()=>keys[k.toLowerCase()]=false)}
+function action(){if(player.inCar){player.inCar=false;wanted=Math.max(wanted-1,0);return}let nearest=null,best=50;for(const c of cars){let d=Math.hypot(c.x-player.x,c.y-player.y);if(d<best){best=d;nearest=c}}if(nearest){cars.splice(cars.indexOf(nearest),1);nearest.occupied=true;cars.push(nearest);player.inCar=true;wanted=Math.min(wanted+1,5)}}
+document.getElementById('action').onclick=action;
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function drawRoad(x,y,w,h){ctx.fillStyle='#34414a';ctx.fillRect(x,y,w,h);ctx.fillStyle='#d7c48b';ctx.globalAlpha=.38;for(let i=(x%60)-60;i<w+x;i+=60){ctx.fillRect(i,y+h/2-2,30,4)}ctx.globalAlpha=1}
+function worldToScreen(x,y){return [x-camera.x,y-camera.y]}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#d9c18f';ctx.fillRect(0,0,W,H);
+ // palm-lined district
+ ctx.fillStyle='#7da98b';ctx.fillRect(0,0,2000,2000);
+ // blocks and roads
+ for(let x=0;x<2000;x+=500)drawRoad(x,0,120,2000);for(let y=0;y<2000;y+=400)drawRoad(0,y,2000,120);
+ // buildings
+ for(let bx=140;bx<1900;bx+=500)for(let by=150;by<1850;by+=400){ctx.fillStyle=(bx+by)%1000?'#dfb39b':'#91b2ad';ctx.fillRect(bx,by,280,210);ctx.fillStyle='#5b7182';ctx.fillRect(bx+20,by+20,240,50);ctx.fillStyle='#f1d5a4';for(let i=0;i<3;i++)ctx.fillRect(bx+35+i*70,by+115,38,55)}
+ // palms
+ ctx.fillStyle='#5f8d63';for(let x=80;x<2000;x+=240)for(let y=80;y<2000;y+=480){let [sx,sy]=worldToScreen(x,y);if(sx>-30&&sx<W+30&&sy>-30&&sy<H+30){ctx.beginPath();ctx.arc(sx,sy,10,0,7);ctx.fill();ctx.fillStyle='#416c52';ctx.beginPath();ctx.arc(sx,sy,3,0,7);ctx.fill();ctx.fillStyle='#5f8d63'}}
+ // marker
+ let [mx,my]=worldToScreen(marker.x,marker.y);ctx.strokeStyle='#ff67a6';ctx.lineWidth=5;ctx.beginPath();ctx.arc(mx,my,28+Math.sin(performance.now()/220)*5,0,7);ctx.stroke();ctx.fillStyle='#ff67a755';ctx.beginPath();ctx.arc(mx,my,19,0,7);ctx.fill();
+ for(const c of cars){let [x,y]=worldToScreen(c.x,c.y);if(x<-70||x>W+70||y<-70||y>H+70)continue;ctx.save();ctx.translate(x,y);ctx.rotate(c.a);ctx.fillStyle=c.color;ctx.fillRect(-22,-12,44,24);ctx.fillStyle='#26343d';ctx.fillRect(-12,-10,20,20);ctx.fillStyle='#111';ctx.fillRect(-18,-15,8,5);ctx.fillRect(10,-15,8,5);ctx.fillRect(-18,10,8,5);ctx.fillRect(10,10,8,5);ctx.restore()}
+ let [px,py]=worldToScreen(player.x,player.y);ctx.save();ctx.translate(px,py);ctx.rotate(player.a);if(player.inCar){ctx.fillStyle='#e48cac';ctx.fillRect(-24,-14,48,28);ctx.fillStyle='#26343d';ctx.fillRect(-14,-12,22,24)}else{ctx.fillStyle='#efcfac';ctx.beginPath();ctx.arc(0,-10,7,0,7);ctx.fill();ctx.fillStyle='#ef668f';ctx.fillRect(-8,-3,16,18);ctx.fillStyle='#4d8aa8';ctx.fillRect(-7,15,5,14);ctx.fillRect(2,15,5,14)}ctx.restore();
+ // speed lines/water tint
+ if(player.inCar){ctx.fillStyle='#72d6c633';ctx.fillRect(0,H-100,W,100)}
+}
+function update(dt){let dx=0,dy=0;if(keyDown('ArrowUp')||keys.w)dy-=1;if(keyDown('ArrowDown')||keys.s)dy+=1;if(keyDown('ArrowLeft')||keys.a)dx-=1;if(keyDown('ArrowRight')||keys.d)dx+=1;if(dx||dy){let d=Math.hypot(dx,dy);dx/=d;dy/=d;player.a=Math.atan2(dy,dx);let sp=player.inCar?260:150;player.x+=dx*sp*dt;player.y+=dy*sp*dt;player.x=Math.max(30,Math.min(1970,player.x));player.y=Math.max(30,Math.min(1970,player.y));if(player.inCar&&Math.random()<.015)wanted=Math.min(wanted+1,5)}for(const c of cars){if(c.occupied&&player.inCar){c.x=player.x;c.y=player.y;c.a=player.a}else{c.a+=Math.sin(performance.now()/1000+c.x)*.0002}}if(Math.hypot(player.x-marker.x,player.y-marker.y)<55&&!jobComplete){jobComplete=true;money+=750;document.getElementById('cash').textContent=String(money).padStart(5,'0');document.getElementById('mission').textContent='Job complete — explore the district';wanted=0}camera.x+=(player.x-W/2-camera.x)*.08;camera.y+=(player.y-H/2-camera.y)*.08;camera.x=Math.max(0,Math.min(2000-W,camera.x));camera.y=Math.max(0,Math.min(2000-H,camera.y));document.getElementById('wanted').textContent='★'.repeat(wanted)+'☆'.repeat(5-wanted)}
+let last=performance.now();function loop(t){let dt=Math.min((t-last)/1000,.033);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.getElementById('play').onclick=()=>document.getElementById('start').classList.add('hidden');
+</script>
+</body>
+</html>
