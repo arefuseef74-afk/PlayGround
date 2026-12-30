@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#111a24" />
+  <title>NEON DRIVE — City Run</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game">
+    <canvas id="world"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">N</span><span>NEON<span class="brand-light">DRIVE</span><small>CITY RUN / 01</small></span></div>
+      <div class="top-center"><span class="live-dot"></span> FREE ROAM <i></i><span id="weather">GOLDEN HOUR</span></div>
+      <div class="top-right"><span class="clock-icon">◷</span><span id="clock">18:42</span><span class="top-divider"></span><span class="signal">●●●</span></div>
+    </header>
+
+    <section class="mission-card glass">
+      <div class="eyebrow"><span class="eyebrow-line"></span> CITY CHALLENGE <span class="challenge-index">01 / 05</span></div>
+      <h1>CHASE THE<br><em>HORIZON.</em></h1>
+      <p>Find your line. Make the city yours.</p>
+      <div class="mission-bottom"><span class="target-icon">↗</span><div><strong>STUNT RUN</strong><small>Chain tricks for a bigger score</small></div><span class="arrow">↗</span></div>
+    </section>
+
+    <div class="location"><span class="loc-pin">⌖</span><div><strong id="district">DOWNTOWN</strong><small id="street">PACIFIC AVENUE</small></div><span class="loc-line"></span></div>
+
+    <section class="speed-panel glass">
+      <div class="speed-title"><span><i></i> VEHICLE TELEMETRY</span><span id="gear">D · 1</span></div>
+      <div class="speed-reading"><strong id="speed">000</strong><span>KM/H</span><div class="speed-divider"></div><div class="rpm-wrap"><div class="rpm-label">RPM <b id="rpm-number">0850</b></div><div class="rpm-track"><i id="rpm-bar"></i></div></div></div>
+      <div class="speed-footer"><span id="car-name">VORTEX GT</span><span id="drive-state">CRUISE MODE</span></div>
+    </section>
+
+    <section class="score-panel glass"><span class="score-icon">✦</span><div><small>SESSION SCORE</small><strong id="score">000000</strong></div><span class="score-best">BEST <b id="best">024500</b></span></section>
+
+    <section class="minimap glass" aria-label="City minimap"><canvas id="map" width="180" height="180"></canvas><div class="map-label"><span class="map-dot"></span> YOUR POSITION</div><span class="map-compass">N</span></section>
+
+    <div class="event-toast" id="toast"><span class="toast-star">✦</span><div><strong id="toast-title">CLEAN DRIFT</strong><small id="toast-sub">+ 250 STYLE POINTS</small></div><span class="toast-score">+250</span></div>
+
+    <section class="car-selector glass"><div class="selector-head"><span>YOUR GARAGE</span><span>01 — 03</span></div><button class="car-choice selected" data-car="0"><span class="car-swatch red"></span><span><b>VORTEX GT</b><small>SPORT · RWD</small></span><kbd>1</kbd></button><button class="car-choice" data-car="1"><span class="car-swatch blue"></span><span><b>ARIA S</b><small>HYPER · AWD</small></span><kbd>2</kbd></button><button class="car-choice" data-car="2"><span class="car-swatch gold"></span><span><b>RANGER XR</b><small>RALLY · 4WD</small></span><kbd>3</kbd></button></section>
+
+    <div class="control-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><small>DRIVE</small><i></i><span class="key wide">SPACE</span><small>DRIFT</small><i></i><span class="key wide">SHIFT</span><small>BOOST</small></div>
+    <div class="camera-hint"><span class="key">C</span> CAMERA <span class="camera-count" id="camera-count">01 / 03</span></div>
+
+    <div class="touch-controls" aria-label="Driving controls">
+      <div class="touch-steer"><button data-control="left" aria-label="Steer left">‹</button><button data-control="right" aria-label="Steer right">›</button></div>
+      <div class="touch-pedals"><button data-control="brake" aria-label="Brake">BRAKE</button><button data-control="gas" aria-label="Accelerate">GO <span>↑</span></button><button data-control="boost" aria-label="Boost">BOOST</button></div>
+    </div>
+
+    <div id="loading" class="loading"><div class="loader-mark">N</div><span>BUILDING YOUR CITY</span><i></i></div>
+    <div id="error" class="error hidden">The city renderer couldn't start. Please refresh in a WebGL-enabled browser.</div>
+  </main>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
